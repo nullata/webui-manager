@@ -12,17 +12,16 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
   {% set _bg_url = background_image_url() %}
-  {% if _bg_url %}
-  <style>
-    body {
-      background-image: url("{{ _bg_url }}") !important;
-      background-size: cover;
-      background-position: center;
-    }
-  </style>
-  {% endif %}
+  {% set _bg_blur = g.app_settings.background_blur_enabled %}
 </head>
 <body class="min-h-screen bg-slate-950 text-ink font-body">
+  {% if _bg_url %}
+  {# Fixed layer behind all content (z-index -1 sits below the body content
+     but above the canvas background). Kept separate from body so the blur
+     never touches the page content. #}
+  <div class="bg-layer{% if _bg_blur %} bg-layer-blur-in{% endif %}"
+       style="background-image: url('{{ _bg_url }}')"></div>
+  {% endif %}
   {# z-[60]: these two sit above page-level modals (z-50) such as the history
      modal, which they can be opened on top of. #}
   <div id="confirm-modal" class="hidden fixed inset-0 z-[60] items-center justify-center bg-black/60">

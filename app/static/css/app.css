@@ -32,6 +32,49 @@ body {
   background-color: #0f0f0f;
 }
 
+/* Uploaded background image: a fixed layer behind all page content
+   (z-index -1 paints above the canvas background, below everything else).
+   Separate from body so the blur toggle never blurs the page content. */
+/* An opaque body background paints over a z-index:-1 layer, so with a
+   background image the body goes transparent (its colour shows through
+   the image only where the image letterboxes). */
+body:has(.bg-layer) {
+  background-color: transparent !important;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Blur-in: starts sharp, settles at the blur amount on page load.
+   Overscanned with scale() so the blur never exposes transparent edges. */
+.bg-layer-blur-in {
+  animation: bg-blur-in 1s ease-out both;
+}
+
+@keyframes bg-blur-in {
+  from {
+    filter: blur(0);
+    transform: scale(1);
+  }
+  to {
+    filter: blur(14px);
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-layer-blur-in {
+    animation: none;
+    filter: blur(14px);
+    transform: scale(1.05);
+  }
+}
+
 /* Shared acrylic / frosted backdrop for translucent surfaces */
 :root {
   --acrylic-blur: blur(14px) saturate(135%);
