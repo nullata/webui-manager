@@ -119,20 +119,27 @@ def test_empty_state_when_nothing_matches(sample_catalog, dashboard):
     expect(page.locator("#live-search-empty")).to_be_hidden()
 
 
-def test_dropdowns_filter_and_combine_with_the_term(sample_catalog, dashboard):
-    page = dashboard()
+def test_url_filter_params_still_apply_in_live_mode(sample_catalog, dashboard, app):
+    """The dropdowns are gone from the form, but old ?host_id= / ?category_id=
+    bookmarks still filter: initLiveSearch seeds its state from the URL, and
+    the server keeps returning every card so widening can only grow the set."""
+    from app.models import Host, db
 
-    page.select_option('select[name="host_id"]', label="pi")
+    with app.app_context():
+        host_id = db.session.scalar(db.select(Host).where(Host.name == "pi")).id
+    page = dashboard(f"/dashboard?host_id={host_id}")
     expect(visible_cards(page)).to_have_count(2)
     assert visible_names(page) == ["Grafana", "Uptime Kuma"]
 
-    page.select_option('select[name="host_id"]', "")
-    page.select_option('select[name="category_id"]', label="Media")
-    assert visible_names(page) == ["Jellyfin", "Plex"]
-
-    page.fill('input[name="q"]', "plex")
+    # A term narrows on top of the URL filter (the old dropdown+term combo).
+    page.fill('input[name="q"]', "kuma")
     expect(visible_cards(page)).to_have_count(1)
-    assert visible_names(page) == ["Plex"]
+    assert visible_names(page) == ["Uptime Kuma"]
+
+    # Escape replaces the removed Reset: the term AND the URL-seeded filter
+    # both go away, in place.
+    page.press('input[name="q"]', "Escape")
+    expect(visible_cards(page)).to_have_count(6)
 
 
 def test_no_submit_button_and_enter_does_not_reload(sample_catalog, dashboard):
@@ -147,16 +154,16 @@ def test_no_submit_button_and_enter_does_not_reload(sample_catalog, dashboard):
     assert not navigations, f"Enter submitted the form: {navigations}"
 
 
-def test_reset_clears_everything_in_place(sample_catalog, dashboard):
+def test_escape_clears_everything_in_place(sample_catalog, dashboard):
     page = dashboard()
     page.fill('input[name="q"]', "plex")
-    page.select_option('select[name="category_id"]', label="Media")
     expect(visible_cards(page)).to_have_count(1)
 
-    page.click("#search-reset-btn")
+    # Escape in the search field replaces the removed Reset button: it
+    # clears the text in place, no navigation, and the URL filter state too.
+    page.press('input[name="q"]', "Escape")
     expect(visible_cards(page)).to_have_count(6)
     assert page.input_value('input[name="q"]') == ""
-    assert page.input_value('select[name="category_id"]') == ""
 
 
 # --------------------------------------------------------------------------
@@ -169,11 +176,11 @@ def test_filter_is_written_to_the_url(sample_catalog, dashboard, live_server):
     page.wait_for_url(f"{live_server.base_url}/dashboard?q=grafana")
 
 
-def test_reset_clears_the_url(sample_catalog, dashboard, live_server):
+def test_escape_clears_the_url(sample_catalog, dashboard, live_server):
     page = dashboard()
     page.fill('input[name="q"]', "grafana")
     page.wait_for_url(f"{live_server.base_url}/dashboard?q=grafana")
-    page.click("#search-reset-btn")
+    page.press('input[name="q"]', "Escape")
     page.wait_for_url(f"{live_server.base_url}/dashboard")
 
 

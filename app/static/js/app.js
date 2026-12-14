@@ -182,9 +182,13 @@ function initSearchHotkey(form) {
 
   input.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    // First Escape clears the filter, a second one gets you out of the field.
-    if (input.value) {
+    const selects = form.querySelectorAll('select');
+    const anything = input.value || [...selects].some(s => s.value);
+    // First Escape clears the whole filter (text + any selects, replacing
+    // the old Reset button); a second one gets you out of the field.
+    if (anything) {
       input.value = '';
+      selects.forEach(s => { s.value = ''; });
       // Live search listens for this; with the setting off it is a no-op.
       input.dispatchEvent(new Event('input', { bubbles: true }));
     } else {
@@ -202,15 +206,12 @@ function initSearchHotkey(form) {
 // the setting is on or off.
 function initLiveSearch(form) {
   const input = form.querySelector('input[name="q"]');
-  const hostSelect = form.querySelector('select[name="host_id"]');
-  const categorySelect = form.querySelector('select[name="category_id"]');
-  if (!input || !hostSelect || !categorySelect) return;
+  if (!input) return;
 
   const cards = [...document.querySelectorAll('.service-card')];
   const groups = [...document.querySelectorAll('.host-group')];
   const emptyState = document.getElementById('live-search-empty');
   const countLabel = document.getElementById('live-search-count');
-  const resetBtn = document.getElementById('search-reset-btn');
 
   // Enter in the text field would otherwise submit and reload the page.
   form.addEventListener('submit', e => e.preventDefault());
@@ -232,11 +233,16 @@ function initLiveSearch(form) {
     }, 300);
   };
 
+  // The host/category dropdowns are gone from the form; the URL parameters
+  // they used to write still seed this state, so old bookmarks like
+  // /dashboard?host_id=3 keep filtering (Escape clears them as well).
+  const initialParams = new URLSearchParams(location.search);
+  let hostId = initialParams.get('host_id') || '';
+  let categoryId = initialParams.get('category_id') || '';
+
   const apply = (updateUrl) => {
     const term = input.value.trim();
     const needle = term.toLowerCase();
-    const hostId = hostSelect.value;
-    const categoryId = categorySelect.value;
     const filtered = !!(needle || hostId || categoryId);
     let visible = 0;
 
@@ -279,19 +285,17 @@ function initLiveSearch(form) {
   };
 
   input.addEventListener('input', () => apply(true));
-  hostSelect.addEventListener('change', () => apply(true));
-  categorySelect.addEventListener('change', () => apply(true));
 
-  if (resetBtn) {
-    resetBtn.addEventListener('click', e => {
-      e.preventDefault();
-      input.value = '';
-      hostSelect.value = '';
-      categorySelect.value = '';
+  // Escape in the field (handled generally by initSearchHotkey, which
+  // clears the text) must also drop URL-seeded host/category filters;
+  // both handlers land in the fully cleared state regardless of order.
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && (hostId || categoryId)) {
+      hostId = '';
+      categoryId = '';
       apply(true);
-      input.focus();
-    });
-  }
+    }
+  });
 
   // The page may already be filtered server-side via query params; re-running
   // the same filter here is a no-op that just primes the counts and labels.
@@ -311,7 +315,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const scrollTopBtn = document.getElementById('scroll-top-btn');
   if (scrollTopBtn) {
-    const toggleScrollTop = () => scrollTopBtn.classList.toggle('is-visible', window.scrollY > 300);
+    // 120px, not 300: pages like Environments barely scroll more than
+    // that, and the button would never appear on them.
+    const toggleScrollTop = () => scrollTopBtn.classList.toggle('is-visible', window.scrollY > 120);
     toggleScrollTop();
     window.addEventListener('scroll', toggleScrollTop, { passive: true });
     scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
@@ -552,4 +558,108 @@ document.addEventListener('DOMContentLoaded', () => {
         : '<i class="fa-solid fa-eye"></i>';
     });
   });
+
+  // Environments page: sidebar tabs switch the visible list and keep the
+  // URL hash in sync. Create/edit/delete POSTs redirect to
+  // /environments#hosts or #categories, so the initial tab follows the
+  // hash and a save lands back on the list you were working on.
+  const envTabs = document.querySelectorAll('button.env-tab');
+  if (envTabs.length) {
+    const showEnvSection = (name) => {
+      envTabs.forEach(tab => {
+        const active = tab.dataset.envTab === name;
+        tab.classList.toggle('env-tab-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      ['hosts', 'categories'].forEach(section => {
+        const panel = document.getElementById(`panel-${section}`);
+        if (panel) panel.classList.toggle('hidden', section !== name);
+      });
+    };
+
+    envTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        showEnvSection(tab.dataset.envTab);
+        history.replaceState(null, '', `#${tab.dataset.envTab}`);
+      });
+    });
+
+    const initial = location.hash.replace('#', '');
+    showEnvSection(initial === 'categories' ? 'categories' : 'hosts');
+  }
+
+  // Environments page: the search bar filters rows whose data-search
+  // (name + description) does not contain the query, in both panels.
+  // Same substring semantics as the dashboard's live search, and the same
+  // Ctrl+K focus shortcut (the input is named q like the dashboard's).
+  const envSearch = document.getElementById('env-search');
+  if (envSearch) {
+    initSearchHotkey(document.getElementById('env-search-panel'));
+    const envRows = [...document.querySelectorAll('.env-row')];
+    const noMatchMsgs = [...document.querySelectorAll('.env-no-match')];
+
+    const applyEnvFilter = () => {
+      const q = envSearch.value.trim().toLowerCase();
+      envRows.forEach(row => {
+        row.classList.toggle('hidden', !(!q || (row.dataset.search || '').includes(q)));
+      });
+      // Panels that emptied while filtering get their own note.
+      ['hosts', 'categories'].forEach(section => {
+        const panel = document.getElementById(`panel-${section}`);
+        if (!panel) return;
+        const msg = panel.querySelector('.env-no-match');
+        if (msg) msg.classList.toggle('hidden', !(q && !panel.querySelector('.env-row:not(.hidden)')));
+      });
+      noMatchMsgs.forEach(m => { if (!q) m.classList.add('hidden'); });
+    };
+
+    envSearch.addEventListener('input', applyEnvFilter);
+  }
+
+  // Environments page: the Add button in the search bar opens the add-item
+  // modal. Backdrop click and the X close it; an open form is discarded,
+  // which matches the modal being a scratch pad, not a saved draft.
+  // Environments page: keep the sticky sidebar parked directly under the
+  // sticky search bar. The bar's height varies (wrapping on narrow
+  // screens), so its measured height + gap becomes the nav's sticky top.
+  const envNav = document.querySelector('.env-nav');
+  if (envNav && envSearch) {
+    const bar = document.getElementById('env-search-panel');
+    const pinEnvNav = () => {
+      // The bar itself is pinned below the header by shared search-panel
+      // CSS; park the nav under that pinned position, not the page top.
+      const pinnedTop = parseFloat(getComputedStyle(bar).top) || 0;
+      envNav.style.top = `${pinnedTop + bar.getBoundingClientRect().height + 12}px`;
+    };
+    pinEnvNav();
+    window.addEventListener('resize', pinEnvNav);
+    new ResizeObserver(pinEnvNav).observe(bar);
+  }
+
+  const envAddBtn = document.getElementById('env-add-btn');
+  if (envAddBtn) {
+    envAddBtn.addEventListener('click', () => showModal('env-add-modal'));
+    document.getElementById('env-add-modal-close')
+      .addEventListener('click', () => hideModal('env-add-modal'));
+    document.getElementById('env-add-modal')
+      .addEventListener('click', e => {
+        if (e.target === e.currentTarget) hideModal('env-add-modal');
+      });
+  }
+
+  // Single "Add" form (in the modal) posts to whichever endpoint the type
+  // dropdown picks. The form's default action is already the hosts
+  // endpoint, so it keeps working even without JavaScript.
+  const envAddForm = document.getElementById('env-add-form');
+  if (envAddForm) {
+    const typeSelect = envAddForm.querySelector('select[name="record_type"]');
+    if (typeSelect) {
+      typeSelect.addEventListener('change', () => {
+        const url = typeSelect.value === 'category'
+          ? envAddForm.dataset.categoryAction
+          : envAddForm.dataset.hostAction;
+        envAddForm.action = url;
+      });
+    }
+  }
 });

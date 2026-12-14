@@ -1,123 +1,174 @@
 {% extends "base.html" %}
 {% block title %}Environments | WebUI Manager{% endblock %}
 {% block content %}
-<h1 class="font-display text-3xl text-white mb-6">Environments</h1>
+<h1 class="font-display text-3xl text-white mb-1">Environments</h1>
+<p class="text-slate-300 text-sm mb-6">Hosts and categories services on the dashboard are sorted and classified by.</p>
 
-<div class="space-y-10">
+{# Dashboard-style search bar: same search-panel look, Ctrl+K hotkey, and
+   the record trigger (like the dashboard's Add Service) living inside the
+   bar on the right. The filter is client-side over the rendered rows; the
+   button opens the add modal below. #}
+{# The shared .search-panel CSS (app.css) already sticks this bar just
+   below the site header while scrolling; bg at 90% + blur so scrolled
+   rows never show through it. #}
+<div class="search-panel flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-panel/90 p-4 mb-5 backdrop-blur"
+     id="env-search-panel">
+  <div class="relative flex-1 min-w-[14rem]">
+    {# name="q" so the shared Ctrl+K helper (which looks for that name) works #}
+    <input type="search" id="env-search" name="q" placeholder="Filter hosts and categories..."
+           autocomplete="off"
+           class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 pr-16 outline-none focus:ring-2 focus:ring-white/25" />
+    <kbd id="search-hotkey-hint"
+      class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-body text-[0.65rem] text-slate-400 sm:block">Ctrl
+      K</kbd>
+  </div>
+  <button type="button" id="env-add-btn"
+          class="ml-auto rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition">
+    <i class="fa-solid fa-plus mr-1"></i>New
+  </button>
+</div>
 
-  <div id="hosts" class="grid lg:grid-cols-3 gap-5">
-    <section class="lg:col-span-1 rounded-xl border border-slate-800 bg-panel/70 p-5">
-      <h2 class="font-display text-2xl text-white mb-3">Add Host</h2>
-      <form method="post" action="{{ url_for('main.hosts_page') }}" class="space-y-3">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <div>
-          <label class="block text-sm mb-1">Name</label>
-          <input name="name" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
-        </div>
-        <div>
-          <label class="block text-sm mb-1">Description</label>
-          <textarea name="description" rows="3" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25"></textarea>
-        </div>
-        <button class="rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition" type="submit">Create Host</button>
-      </form>
-    </section>
+<div class="grid md:grid-cols-[14rem_1fr] gap-5 items-start">
 
-    <section class="lg:col-span-2 rounded-xl border border-slate-800 bg-panel/70 p-5">
-      <h2 class="font-display text-2xl mb-3">Hosts</h2>
-      {% if hosts %}
-        <div class="space-y-3">
-          {% for host in hosts %}
-            <div class="edit-card rounded-lg border border-slate-800 bg-slate-900/55 p-3">
-              <div class="flex justify-between gap-3 items-start host-display">
-                <div>
-                  <p class="font-semibold">{{ host.name }}</p>
-                  {% if host.description %}<p class="text-sm text-slate-300">{{ host.description }}</p>{% endif %}
-                </div>
-                <div class="flex gap-2 shrink-0">
-                  <button class="rounded-lg border border-amber-700 bg-amber-900/30 px-3 py-1.5 text-sm hover:bg-amber-800/40 edit-btn">Edit</button>
-                  <button class="rounded-lg border border-rose-800 bg-rose-900/30 px-3 py-1.5 text-sm hover:bg-rose-800/40 delete-btn" data-url="{{ url_for('main.delete_host', host_id=host.id) }}" data-confirm="Delete this host?">Delete</button>
+  {# Sidebar tabs. sticky keeps them in view while the list scrolls past,
+     parked just under the top of the viewport. JS toggles the panels and
+     keeps the hash in sync: every create/edit/delete POST redirects back
+     to #hosts or #categories, and the initial tab follows that hash so a
+     save lands where you left it. #}
+  {# sticky: pins under the pinned search bar as the list scrolls past.
+     JS sets its top offset to the bar's measured height + gap, and keeps
+     the bar and nav at the same width so it reads as a sidebar. #}
+  <nav aria-label="Environment sections" class="env-nav sticky z-20 flex md:flex-col gap-2">
+    <button type="button" data-env-tab="hosts"
+      class="env-tab flex-1 md:flex-none text-left rounded-lg border border-slate-800 bg-slate-900/55 px-4 py-3 hover:bg-slate-800/60 transition">
+      <i class="fa-solid fa-server mr-2 text-slate-400"></i>
+      <span class="font-semibold">Hosts</span>
+      <span class="ml-1 text-xs text-slate-400">({{ hosts|length }})</span>
+    </button>
+    <button type="button" data-env-tab="categories"
+      class="env-tab flex-1 md:flex-none text-left rounded-lg border border-slate-800 bg-slate-900/55 px-4 py-3 hover:bg-slate-800/60 transition">
+      <i class="fa-solid fa-tags mr-2 text-slate-400"></i>
+      <span class="font-semibold">Categories</span>
+      <span class="ml-1 text-xs text-slate-400">({{ categories|length }})</span>
+    </button>
+  </nav>
+
+  {% macro record_rows(records, counts, kind, delete_endpoint, edit_endpoint, id_kwarg, icon) %}
+    {% if records %}
+      <div class="space-y-2">
+        {% for record in records %}
+          {% set usage = counts.get(record.id, 0) %}
+          {# data-usage is consumed by this template only, to keep the delete
+             guard consistent with the server rule without a round-trip. #}
+          <div class="edit-card env-row{% if not usage %} env-row-unused{% endif %} rounded-lg border border-slate-800 bg-slate-900/55 p-3"
+               data-name="{{ record.name }}" data-usage="{{ usage }}"
+               data-search="{{ (record.name ~ ' ' ~ (record.description or '')) | lower | trim }}">
+            <div class="flex justify-between gap-3 items-start {{ kind }}-display">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="env-row-icon shrink-0 mt-0.5 text-slate-500"><i class="fa-solid {{ icon }}"></i></span>
+                <div class="min-w-0">
+                  <p class="font-semibold">{{ record.name }}</p>
+                  {% if record.description %}<p class="text-sm text-slate-300">{{ record.description }}</p>{% endif %}
+                  <p class="mt-1 text-xs text-slate-400">
+                    <i class="fa-solid {{ 'fa-cube' if kind == 'host' else 'fa-tag' }} mr-1"></i>
+                    {% if usage %}{{ usage }} service{{ 's' if usage != 1 }}{% else %}no services yet{% endif %}
+                  </p>
                 </div>
               </div>
-              <form method="post" action="{{ url_for('main.edit_host', host_id=host.id) }}" class="hidden edit-form space-y-3 mt-2">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <div>
-                  <label class="block text-sm mb-1">Name</label>
-                  <input name="name" value="{{ host.name }}" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
-                </div>
-                <div>
-                  <label class="block text-sm mb-1">Description</label>
-                  <textarea name="description" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">{{ host.description or '' }}</textarea>
-                </div>
-                <div class="flex gap-2">
-                  <button type="submit" class="rounded-lg bg-white px-4 py-1.5 text-slate-900 font-semibold text-sm hover:bg-slate-100 transition">Save</button>
-                  <button type="button" class="rounded-lg border border-slate-700 px-4 py-1.5 text-sm hover:bg-slate-800 transition edit-cancel">Cancel</button>
-                </div>
-              </form>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="text-slate-300">No hosts yet.</p>
-      {% endif %}
-    </section>
-  </div>
-
-  <div id="categories" class="grid lg:grid-cols-3 gap-5">
-    <section class="lg:col-span-1 rounded-xl border border-slate-800 bg-panel/70 p-5">
-      <h2 class="font-display text-2xl text-white mb-3">Add Category</h2>
-      <form method="post" action="{{ url_for('main.categories_page') }}" class="space-y-3">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <div>
-          <label class="block text-sm mb-1">Name</label>
-          <input name="name" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
-        </div>
-        <div>
-          <label class="block text-sm mb-1">Description</label>
-          <textarea name="description" rows="3" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25"></textarea>
-        </div>
-        <button class="rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition" type="submit">Create Category</button>
-      </form>
-    </section>
-
-    <section class="lg:col-span-2 rounded-xl border border-slate-800 bg-panel/70 p-5">
-      <h2 class="font-display text-2xl mb-3">Categories</h2>
-      {% if categories %}
-        <div class="space-y-3">
-          {% for category in categories %}
-            <div class="edit-card rounded-lg border border-slate-800 bg-slate-900/55 p-3">
-              <div class="flex justify-between gap-3 items-start category-display">
-                <div>
-                  <p class="font-semibold">{{ category.name }}</p>
-                  {% if category.description %}<p class="text-sm text-slate-300">{{ category.description }}</p>{% endif %}
-                </div>
-                <div class="flex gap-2 shrink-0">
-                  <button class="rounded-lg border border-amber-700 bg-amber-900/30 px-3 py-1.5 text-sm hover:bg-amber-800/40 edit-btn">Edit</button>
-                  <button class="rounded-lg border border-rose-800 bg-rose-900/30 px-3 py-1.5 text-sm hover:bg-rose-800/40 delete-btn" data-url="{{ url_for('main.delete_category', category_id=category.id) }}" data-confirm="Delete this category?">Delete</button>
-                </div>
+              <div class="flex gap-2 shrink-0">
+                <button class="rounded-lg border border-amber-700 bg-amber-900/30 px-4 py-2 text-sm hover:bg-amber-800/40 edit-btn"
+                        aria-label="Edit {{ record.name }}"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
+                {% if kind == 'host' and usage %}
+                  {# Inert by construction: no delete-btn class (no JS hook),
+                     no data-url (nothing to POST), disabled attr. The 409 in
+                     delete_host is the actual guard. #}
+                  <button type="button" disabled title="Reassign or remove its services first"
+                          class="rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2 text-sm text-slate-500 cursor-not-allowed">
+                    <i class="fa-solid fa-trash mr-1"></i>Delete
+                  </button>
+                {% else %}
+                  <button class="rounded-lg border border-rose-800 bg-rose-900/30 px-4 py-2 text-sm hover:bg-rose-800/40 delete-btn"
+                          data-url="{{ url_for(delete_endpoint, **{id_kwarg: record.id}) }}"
+                          data-confirm="{% if kind == 'category' and usage %}Delete this category? It will unlink {{ usage }} service{{ 's' if usage != 1 }}.{% else %}Delete this {{ kind }}?{% endif %}">
+                    <i class="fa-solid fa-trash mr-1"></i>Delete
+                  </button>
+                {% endif %}
               </div>
-              <form method="post" action="{{ url_for('main.edit_category', category_id=category.id) }}" class="hidden edit-form space-y-3 mt-2">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                <div>
-                  <label class="block text-sm mb-1">Name</label>
-                  <input name="name" value="{{ category.name }}" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
-                </div>
-                <div>
-                  <label class="block text-sm mb-1">Description</label>
-                  <textarea name="description" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">{{ category.description or '' }}</textarea>
-                </div>
-                <div class="flex gap-2">
-                  <button type="submit" class="rounded-lg bg-white px-4 py-1.5 text-slate-900 font-semibold text-sm hover:bg-slate-100 transition">Save</button>
-                  <button type="button" class="rounded-lg border border-slate-700 px-4 py-1.5 text-sm hover:bg-slate-800 transition edit-cancel">Cancel</button>
-                </div>
-              </form>
             </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="text-slate-300">No categories yet.</p>
-      {% endif %}
-    </section>
+            <form method="post" action="{{ url_for(edit_endpoint, **{id_kwarg: record.id}) }}" class="hidden edit-form space-y-3 mt-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div>
+                <label class="block text-sm mb-1">Name</label>
+                <input name="name" value="{{ record.name }}" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
+              </div>
+              <div>
+                <label class="block text-sm mb-1">Description</label>
+                <textarea name="description" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">{{ record.description or '' }}</textarea>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold text-sm hover:bg-slate-100 transition"><i class="fa-solid fa-floppy-disk mr-1"></i>Save</button>
+                <button type="button" class="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800 transition edit-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-slate-300">No {{ kind }}s yet.</p>
+    {% endif %}
+  {% endmacro %}
+
+  <div id="panel-hosts">
+    {{ record_rows(hosts, host_counts, 'host', 'main.delete_host', 'main.edit_host', 'host_id', 'fa-server') }}
+    <p class="env-no-match hidden text-slate-400 text-sm">No hosts match that filter.</p>
   </div>
 
+  <div id="panel-categories" class="hidden">
+    {{ record_rows(categories, category_counts, 'category', 'main.delete_category', 'main.edit_category', 'category_id', 'fa-tag') }}
+    <p class="env-no-match hidden text-slate-400 text-sm">No categories match that filter.</p>
+  </div>
+
+</div>
+
+{# One add form serves both record types, opened by the Add button above.
+   JS sets its action from the type dropdown; the default action (hosts)
+   keeps it working without JS. Endpoints and validation are unchanged. #}
+<div id="env-add-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/60">
+  <div class="rounded-xl border border-slate-700 bg-slate-900 p-6 max-w-md w-full mx-4 shadow-neon">
+    <div class="flex justify-between items-center mb-4">
+      <p class="font-display text-lg text-ink">Add Host or Category</p>
+      <button id="env-add-modal-close" class="text-slate-400 hover:text-slate-200 transition"
+              aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="env-add-form" method="post" action="{{ url_for('main.hosts_page') }}"
+          data-host-action="{{ url_for('main.hosts_page') }}"
+          data-category-action="{{ url_for('main.categories_page') }}"
+          class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div>
+        <label for="env-add-type" class="block text-sm mb-1">Type</label>
+        <select id="env-add-type" name="record_type"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">
+          <option value="host">Host</option>
+          <option value="category">Category</option>
+        </select>
+      </div>
+      <div>
+        <label for="env-add-name" class="block text-sm mb-1">Name</label>
+        <input id="env-add-name" name="name" required
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
+      </div>
+      <div>
+        <label for="env-add-desc" class="block text-sm mb-1">Description (optional)</label>
+        <input id="env-add-desc" name="description"
+          class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="submit" class="rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition">
+          <i class="fa-solid fa-plus mr-1"></i>Add
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

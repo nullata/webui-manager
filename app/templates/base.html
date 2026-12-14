@@ -19,7 +19,7 @@
   {# Fixed layer behind all content (z-index -1 sits below the body content
      but above the canvas background). Kept separate from body so the blur
      never touches the page content. #}
-  <div class="bg-layer{% if _bg_blur %} bg-layer-blur-in{% endif %}"
+  <div class="bg-layer{% if _bg_blur %} bg-layer-blurred{% endif %}"
        style="background-image: url('{{ _bg_url }}')"></div>
   {% endif %}
   {# z-[60]: these two sit above page-level modals (z-50) such as the history
@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <div>
+  <div class="page-shell flex min-h-screen flex-col">
     {% if current_user %}
       {% include 'partials/nav.html' %}
     {% endif %}
@@ -72,7 +72,9 @@
       {% endwith %}
     </div>
 
-    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+    {# w-full: inside the flex-col page-shell, main's mx-auto would stop the
+       default cross-axis stretch and shrink it to fit-content. #}
+    <main class="w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
       {% block content %}{% endblock %}
     </main>
 

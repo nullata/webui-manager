@@ -7,48 +7,46 @@
     checks.</p>
 </div>
 
+{# One row. Live mode: input + New (2 tracks). Non-live mode adds the
+   submit button right after the input (3 tracks). The input track is the
+   only 1fr, so it swallows all the leftover width; buttons size to
+   content. The host/category dropdowns are gone - the search term already
+   matches host and category names. Old ?host_id= / ?category_id= URLs
+   keep working server-side.
+   NB: the grid classes live in a {% set %} so they are quoted strings -
+   jamming them against Jinja delimiters inside the class attribute stops
+   the Tailwind scanner from extracting them. #}
+{% set search_grid_cls = 'sm:grid-cols-[minmax(0,1fr)_auto]' if g.app_settings.live_search_enabled else 'sm:grid-cols-[minmax(0,1fr)_auto_auto]' %}
 <form method="get" id="search-form" {% if g.app_settings.live_search_enabled %}data-live-search="1"{% endif %}
-  class="search-panel grid sm:grid-cols-4 gap-3 rounded-xl border border-slate-800 bg-panel/60 p-4 mb-6">
-  <div class="sm:col-span-2 relative">
-    <input name="q" value="{{ q }}" placeholder="Search name, url, description..." autocomplete="off"
+  class="search-panel grid gap-3 rounded-xl border border-slate-800 bg-panel/60 p-4 mb-6 {{ search_grid_cls }}">
+  <div class="relative">
+    <input name="q" value="{{ q }}" placeholder="Search name, url, description, host, category..."
+      autocomplete="off"
       class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 pr-16 outline-none focus:ring-2 focus:ring-white/25" />
     {# hotkey hint - without it nobody discovers the shortcut. hidden on small screens, which have no keyboard #}
     <kbd id="search-hotkey-hint"
       class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-body text-[0.65rem] text-slate-400 sm:block">Ctrl
       K</kbd>
   </div>
-  <select name="host_id"
-    class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">
-    <option value="">All hosts</option>
-    {% for host in hosts %}
-    <option value="{{ host.id }}" {% if host.id==host_id %}selected{% endif %}>{{ host.name }}</option>
-    {% endfor %}
-  </select>
-  <select name="category_id"
-    class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">
-    <option value="">All categories</option>
-    {% for category in categories %}
-    <option value="{{ category.id }}" {% if category.id==category_id %}selected{% endif %}>{{ category.name }}</option>
-    {% endfor %}
-  </select>
-  <div class="sm:col-span-4 flex flex-wrap items-center gap-2">
-    {# live search filters as you type, so a submit button would have nothing to do #}
-    {% if not g.app_settings.live_search_enabled %}
-    <button class="rounded-lg border border-slate-600 text-white px-4 py-2 hover:bg-white/10 transition"
-      type="submit">
-      <i class="fa-solid fa-magnifying-glass mr-1"></i>Search
-    </button>
-    {% endif %}
-    <a href="{{ url_for('main.webui_list') }}" id="search-reset-btn"
-      class="rounded-lg border border-slate-700 px-4 py-2 hover:bg-slate-800 transition">
-      <i class="fa-solid fa-arrow-rotate-left mr-1"></i>Reset
-    </a>
-    <span id="live-search-count" class="hidden text-sm text-slate-400"></span>
-    <a href="{{ url_for('main.new_webui') }}"
-      class="ml-auto rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition">
-      <i class="fa-solid fa-plus mr-1"></i>Add Service
-    </a>
-  </div>
+  {# live search filters as you type, so a submit button only exists with
+     the setting off. It sits inline after the input (Enter submits too);
+     Reset is gone: Escape in the search field clears in place. #}
+  {% if not g.app_settings.live_search_enabled %}
+  <button type="submit"
+    class="justify-self-end self-center rounded-lg border border-slate-600 text-white px-4 py-2 hover:bg-white/10 transition">
+    <i class="fa-solid fa-magnifying-glass mr-1"></i>Search
+  </button>
+  {% endif %}
+  {# justify-self-end + self-center: without them this grid child stretches
+     to the full row cell (taller/wider than the Environments page's New
+     button); with them it sizes to content, flush right, like its twin. #}
+  <a href="{{ url_for('main.new_webui') }}"
+    class="justify-self-end self-center rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition">
+    <i class="fa-solid fa-plus mr-1"></i>New
+  </a>
+  {# Own grid child, invisible until a filter is active; when shown it
+     lands under the row rather than pushing the buttons around. #}
+  <span id="live-search-count" class="hidden text-sm text-slate-400 self-center"></span>
 </form>
 
 {% if groups %}

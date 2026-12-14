@@ -27,9 +27,41 @@ a {
   transition: all .15s ease;
 }
 
+html {
+  /* Canvas fallback. With a bg image the body goes transparent (see
+     body:has(.bg-layer)); if the image is missing or fails to load, the
+     canvas would otherwise be the browser's default white/gray. */
+  background-color: #0f0f0f;
+}
+
 body {
   background-attachment: fixed;
   background-color: #0f0f0f;
+}
+
+/* Environments taxonomy rows: unused entries recede so they stand out
+   for cleanup; the row icon is a quiet anchor per record type. */
+.env-row-unused {
+  opacity: .65;
+}
+
+/* Environments sticky sidebar: parks under the pinned search bar.
+   Fallback = header offset (4.5rem) + bar height (~5rem) + gap; JS
+   overrides with the bar's measured position/height. */
+.env-nav {
+  top: 9.5rem;
+}
+
+/* Sidebar tab selected on the Environments page (JS toggles the class). */
+.env-tab-active {
+  border-color: rgba(255, 255, 255, .35) !important;
+  background-color: rgba(255, 255, 255, .08) !important;
+}
+
+.env-row-icon,
+.env-add-icon {
+  width: 1.1rem;
+  text-align: center;
 }
 
 /* Uploaded background image: a fixed layer behind all page content
@@ -50,29 +82,11 @@ body:has(.bg-layer) {
   background-position: center;
 }
 
-/* Blur-in: starts sharp, settles at the blur amount on page load.
+/* Blur is a plain toggle: applied statically on load, no animation.
    Overscanned with scale() so the blur never exposes transparent edges. */
-.bg-layer-blur-in {
-  animation: bg-blur-in 1s ease-out both;
-}
-
-@keyframes bg-blur-in {
-  from {
-    filter: blur(0);
-    transform: scale(1);
-  }
-  to {
-    filter: blur(14px);
-    transform: scale(1.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bg-layer-blur-in {
-    animation: none;
-    filter: blur(14px);
-    transform: scale(1.05);
-  }
+.bg-layer-blurred {
+  filter: blur(14px);
+  transform: scale(1.05);
 }
 
 /* Shared acrylic / frosted backdrop for translucent surfaces */

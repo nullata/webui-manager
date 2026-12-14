@@ -15,8 +15,8 @@
 """The background blur toggle: settings round-trip and rendering.
 
 The blur only makes sense with a background image, so the rendered layer and
-its blur-in class depend on both settings. The animation itself (app.css
-keyframes) is visual; these tests pin the markup that triggers it.
+its blur class depend on both settings. The blur itself (app.css, static
+filter) is visual; these tests pin the markup that triggers it.
 """
 
 import io
@@ -78,11 +78,11 @@ def test_background_layer_is_rendered_when_an_image_is_set(client, app):
 
 
 def test_blur_class_only_with_image_and_toggle(client, app):
-    # Image but no blur: layer without the blur-in class.
+    # Image but no blur: layer without the blur class.
     upload_background(client)
     page = client.get("/", follow_redirects=True).get_data(as_text=True)
     assert 'class="bg-layer"' in page
-    assert "bg-layer-blur-in" not in page
+    assert "bg-layer-blurred" not in page
 
     # Blur on: class appears on the layer.
     client.post(
@@ -92,7 +92,7 @@ def test_blur_class_only_with_image_and_toggle(client, app):
         follow_redirects=True,
     )
     page = client.get("/", follow_redirects=True).get_data(as_text=True)
-    assert re.search(r'class="bg-layer[^"]*bg-layer-blur-in', page)
+    assert re.search(r'class="bg-layer[^"]*bg-layer-blurred', page)
 
     # No image at all: no layer, even with blur on.
     client.post(

@@ -70,7 +70,7 @@ from sqlalchemy.orm import joinedload
 from .auth import login_required
 from .favicons import trigger_favicon_backfill_async, trigger_favicon_refresh_async
 from .healthchecks import notify_settings_changed, trigger_healthcheck_pass_async
-from .models import Category, HealthCheckLog, Host, User, WebUI, db
+from .models import Category, HealthCheckLog, Host, User, WebUI, db, webui_categories
 
 _SERVICE_TYPE_LABELS = {
     "web": "Web UI",
@@ -858,7 +858,23 @@ def _apply_named_record(instance, noun: str) -> bool:
 def environments_page():
     hosts = db.session.scalars(db.select(Host).order_by(Host.name.asc())).all()
     categories = db.session.scalars(db.select(Category).order_by(Category.name.asc())).all()
-    return render_template("environments.html", hosts=hosts, categories=categories)
+
+    # Usage counts, one grouped query per table (never per row). A host with
+    # services cannot be deleted (see delete_host), and deleting a category
+    # silently unlinks its services - the template shows both up front.
+    host_counts = dict(db.session.execute(
+        db.select(WebUI.host_id, func.count())
+        .where(WebUI.host_id.is_not(None))
+        .group_by(WebUI.host_id)
+    ).all())
+    category_counts = dict(db.session.execute(
+        db.select(webui_categories.c.category_id, func.count())
+        .group_by(webui_categories.c.category_id)
+    ).all())
+
+    return render_template(
+        "environments.html", hosts=hosts, categories=categories,
+        host_counts=host_counts, category_counts=category_counts)
 
 
 @main_bp.route("/hosts", methods=["POST"])

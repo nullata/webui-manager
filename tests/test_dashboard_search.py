@@ -118,6 +118,11 @@ def test_live_mode_returns_every_service_whatever_the_query(client, sample_catal
 
 
 def test_live_mode_still_primes_the_form_from_the_query_string(client, sample_catalog, live, app):
+    """The host/category selects are gone from the form; only the term is
+    echoed back. The URL filters themselves are honoured live-mode on the
+    client (initLiveSearch seeds from the URL, see test_browser_live_search),
+    while non-live mode still filters server-side (covered by
+    test_server_side_host_and_category_filters)."""
     from app.models import Host, db
 
     with app.app_context():
@@ -125,7 +130,7 @@ def test_live_mode_still_primes_the_form_from_the_query_string(client, sample_ca
 
     html = client.get(f"/dashboard?q=plex&host_id={nas}").get_data(as_text=True)
     assert 'value="plex"' in html
-    assert re.search(rf'<option value="{nas}" selected', html)
+    assert '<select' not in html.split("</form>")[0]
 
 
 def test_live_mode_drops_the_search_button(client, sample_catalog, live):
