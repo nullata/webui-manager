@@ -96,7 +96,9 @@ def test_search_panel_layout_is_unchanged_by_the_hint(sample_catalog, dashboard)
     page = dashboard()
     field = page.locator('input[name="q"]').bounding_box()
     panel = page.locator(".search-panel").bounding_box()
-    # still spans two of the four columns
-    assert 0.4 < field["width"] / panel["width"] < 0.6
+    # The one-row search bar (dropdowns removed): the input track is the
+    # form's only 1fr, so it owns most of the panel but never pushes the
+    # buttons out (no horizontal scroll, asserted below).
+    assert 0.6 < field["width"] / panel["width"] < 0.9
     assert page.evaluate(
         "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")

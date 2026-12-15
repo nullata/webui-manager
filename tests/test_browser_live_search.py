@@ -127,7 +127,8 @@ def test_url_filter_params_still_apply_in_live_mode(sample_catalog, dashboard, a
 
     with app.app_context():
         host_id = db.session.scalar(db.select(Host).where(Host.name == "pi")).id
-    page = dashboard(f"/dashboard?host_id={host_id}")
+    # NB: the fixture already targets /dashboard - pass only the query.
+    page = dashboard(f"?host_id={host_id}")
     expect(visible_cards(page)).to_have_count(2)
     assert visible_names(page) == ["Grafana", "Uptime Kuma"]
 

@@ -53,21 +53,40 @@ STACK_GEOMETRY_JS = """() => {
 }"""
 
 
-def test_dashboard_search_panel_pins_under_header_on_mobile(mobile_page, live_server):
+def _make_it_scroll(seed, count=14, one_host_per_service=False):
+    """Seed enough services that a phone page is *taller than viewport +
+    400px*. Without this the scroll clamps to 0 and the sticky assertions
+    measure an unscrolled page (what CI showed first time: scroll 0, panel
+    at its natural offset).
+
+    The environments page lists hosts, not cards, so it needs rows: one
+    host per service keeps row count == service count there.
+    """
+    for i in range(count):
+        host = f"box{i}" if one_host_per_service else f"box{i % 4}"
+        seed(f"Svc {i:02d}", url=f"https://svc{i:02d}.lan", host=host)
+
+
+def test_dashboard_search_panel_pins_under_header_on_mobile(mobile_page, live_server, seed):
+    _make_it_scroll(seed)
     page = mobile_page
+    page.goto(f"{live_server.base_url}/dashboard")
     page.evaluate("window.scrollTo(0, 400)")
     page.wait_for_timeout(250)
+    assert page.evaluate("window.scrollY") >= 390, "page must actually scroll"
     geo = page.evaluate(STACK_GEOMETRY_JS.replace("TARGET", "#search-form"))
     # Parked directly under the header (within a few px), not scrolled away.
     assert geo["panelTop"] >= geo["headerBottom"] - 4
     assert geo["panelTop"] <= geo["headerBottom"] + 12
 
 
-def test_environments_stack_pins_without_gaps_on_mobile(mobile_page, live_server, sample_catalog):
+def test_environments_stack_pins_without_gaps_on_mobile(mobile_page, live_server, seed):
+    _make_it_scroll(seed, one_host_per_service=True)  # 14 host rows on this page
     page = mobile_page
     page.goto(f"{live_server.base_url}/environments")
     page.evaluate("window.scrollTo(0, 400)")
     page.wait_for_timeout(250)
+    assert page.evaluate("window.scrollY") >= 390, "page must actually scroll"
     geo = page.evaluate(STACK_GEOMETRY_JS.replace("TARGET", "#env-search-panel"))
     assert geo["panelTop"] >= geo["headerBottom"] - 4  # bar under the header
     assert geo["panelTop"] <= geo["headerBottom"] + 12
