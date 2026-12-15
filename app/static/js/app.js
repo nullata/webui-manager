@@ -337,6 +337,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Sticky pin offset: the search panels park directly under the header,
+  // but the header wraps to two rows on narrow screens, so its height is
+  // measured, not hardcoded, and published as --pin-top (see app.css).
+  const header = document.querySelector('header');
+  if (header) {
+    const publishPinTop = () => {
+      document.documentElement.style.setProperty('--pin-top', `${Math.ceil(header.getBoundingClientRect().height) + 4}px`);
+    };
+    publishPinTop();
+    window.addEventListener('resize', publishPinTop);
+    new ResizeObserver(publishPinTop).observe(header);
+  }
+
   const searchForm = document.getElementById('search-form');
   if (searchForm) {
     initSearchHotkey(searchForm);

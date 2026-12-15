@@ -45,11 +45,11 @@ body {
   opacity: .65;
 }
 
-/* Environments sticky sidebar: parks under the pinned search bar.
-   Fallback = header offset (4.5rem) + bar height (~5rem) + gap; JS
-   overrides with the bar's measured position/height. */
+/* Environments sticky sidebar: parks under the pinned search bar, at every
+   width. Fallback = --pin-top + bar height (~5rem) + gap; JS overrides with
+   the bar's measured position/height. */
 .env-nav {
-  top: 9.5rem;
+  top: calc(var(--pin-top) + 5rem);
 }
 
 /* Sidebar tab selected on the Environments page (JS toggles the class). */
@@ -353,21 +353,20 @@ img {
   display: none;
 }
 
-/* Search / filter panel sticks just below the nav while scrolling.
-   z-index sits above hovered cards (20) but below the nav (40). On small
-   screens the nav wraps to two rows, so a sticky panel would either hide under
-   it or eat half the viewport; there it scrolls normally and only sticks once
-   the nav is a single row (sm and up). */
-.search-panel {
-  position: static;
-  z-index: 30;
+/* Search / filter panel sticks just below the nav while scrolling, at every
+   width. z-index sits above hovered cards (20) but below the nav (40).
+   --pin-top is the header's measured height + gap, published by app.js on
+   load/resize: the header wraps to two rows under 640px, so a hardcoded
+   offset (the old 4.5rem) parked the panel *behind* the header on phones.
+   The var() fallback keeps the old desktop value if JS never runs. */
+:root {
+  --pin-top: 4.5rem;
 }
 
-@media (min-width: 640px) {
-  .search-panel {
-    position: sticky;
-    top: 4.5rem;
-  }
+.search-panel {
+  position: sticky;
+  top: var(--pin-top);
+  z-index: 30;
 }
 
 /* Floating scroll-to-top button (lower right), hidden until scrolled down */

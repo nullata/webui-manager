@@ -146,8 +146,8 @@
         <div class="bg-preview mb-3">
           <img src="{{ background_image_url() }}" alt="Current background" />
         </div>
-        <label class="flex items-center gap-2 text-sm text-rose-200 mb-3">
-          <input type="checkbox" name="clear_background" value="1" class="rounded border-slate-600 bg-slate-800 text-rose-400" />
+        <label class="flex items-center gap-2 py-1 text-sm text-rose-200 mb-3">
+          <input type="checkbox" name="clear_background" value="1" class="h-5 w-5 shrink-0 rounded border-slate-600 bg-slate-800 text-rose-400" />
           Remove background image on save
         </label>
       {% else %}
@@ -233,9 +233,9 @@
 
     <form method="post" action="{{ url_for('main.export_services') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <label class="flex items-start gap-2 text-sm text-slate-300 mb-3">
+      <label class="flex items-start gap-2 py-1 text-sm text-slate-300 mb-3">
         <input type="checkbox" name="include_passwords" value="1"
-          class="mt-0.5 rounded border-slate-600 bg-slate-800 text-amber-400" />
+          class="mt-0 h-5 w-5 shrink-0 rounded border-slate-600 bg-slate-800 text-amber-400" />
         <span>Include stored passwords in <span class="text-amber-300">plain text</span>. Off by default — the
           encrypted form is tied to this install's key and can't be read anywhere else, so a password-free export
           restores everything except credentials.</span>

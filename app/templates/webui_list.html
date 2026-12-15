@@ -16,9 +16,12 @@
    NB: the grid classes live in a {% set %} so they are quoted strings -
    jamming them against Jinja delimiters inside the class attribute stops
    the Tailwind scanner from extracting them. #}
-{% set search_grid_cls = 'sm:grid-cols-[minmax(0,1fr)_auto]' if g.app_settings.live_search_enabled else 'sm:grid-cols-[minmax(0,1fr)_auto_auto]' %}
+{% set search_grid_cls = 'grid-cols-[minmax(0,1fr)_auto]' if g.app_settings.live_search_enabled else 'grid-cols-[minmax(0,1fr)_auto_auto]' %}
 <form method="get" id="search-form" {% if g.app_settings.live_search_enabled %}data-live-search="1"{% endif %}
   class="search-panel grid gap-3 rounded-xl border border-slate-800 bg-panel/60 p-4 mb-6 {{ search_grid_cls }}">
+  {# One row at every width, like the Environments bar: the input track is
+     minmax(0,1fr) so it shrinks on phones instead of forcing the buttons
+     onto their own row; the buttons size to their content. #}
   <div class="relative">
     <input name="q" value="{{ q }}" placeholder="Search name, url, description, host, category..."
       autocomplete="off"
@@ -30,11 +33,13 @@
   </div>
   {# live search filters as you type, so a submit button only exists with
      the setting off. It sits inline after the input (Enter submits too);
-     Reset is gone: Escape in the search field clears in place. #}
+     Reset is gone: Escape in the search field clears in place.
+     Icon-only under sm: on phones the label would steal width from the
+     input; the magnifier needs no explanation, and Enter works too. #}
   {% if not g.app_settings.live_search_enabled %}
-  <button type="submit"
-    class="justify-self-end self-center rounded-lg border border-slate-600 text-white px-4 py-2 hover:bg-white/10 transition">
-    <i class="fa-solid fa-magnifying-glass mr-1"></i>Search
+  <button type="submit" aria-label="Search"
+    class="justify-self-end self-center rounded-lg border border-slate-600 text-white px-3 sm:px-4 py-2 hover:bg-white/10 transition">
+    <i class="fa-solid fa-magnifying-glass sm:mr-1"></i><span class="hidden sm:inline">Search</span>
   </button>
   {% endif %}
   {# justify-self-end + self-center: without them this grid child stretches
@@ -44,9 +49,8 @@
     class="justify-self-end self-center rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold hover:bg-slate-100 transition">
     <i class="fa-solid fa-plus mr-1"></i>New
   </a>
-  {# Own grid child, invisible until a filter is active; when shown it
-     lands under the row rather than pushing the buttons around. #}
-  <span id="live-search-count" class="hidden text-sm text-slate-400 self-center"></span>
+  {# second grid row when visible: spans every track, under the controls. #}
+  <span id="live-search-count" class="hidden col-span-full text-sm text-slate-400 self-center"></span>
 </form>
 
 {% if groups %}
@@ -120,11 +124,13 @@
             {% endif %}
           </div>
         </div>
+        {# py-2 (was py-1): phone-friendly tap height; also gives the labels
+           breathing room on desktop. #}
         <div class="service-card__actions flex items-center gap-2 shrink-0">
           <a href="{{ url_for('main.edit_webui', webui_id=item.id) }}"
-            class="inline-flex items-center text-xs rounded-md px-2 py-1 border border-transparent bg-slate-800 hover:bg-slate-700">Edit</a>
+            class="inline-flex items-center text-xs rounded-md px-3 py-2 border border-transparent bg-slate-800 hover:bg-slate-700">Edit</a>
           <button
-            class="inline-flex items-center text-xs rounded-md px-2 py-1 bg-rose-900/40 border border-rose-800 hover:bg-rose-800/40 delete-btn"
+            class="inline-flex items-center text-xs rounded-md px-3 py-2 bg-rose-900/40 border border-rose-800 hover:bg-rose-800/40 delete-btn"
             data-url="{{ url_for('main.delete_webui', webui_id=item.id) }}"
             data-confirm="Delete this service?">Delete</button>
         </div>

@@ -4,10 +4,10 @@
       <img src="{{ url_for('static', filename='images/webuimanager.svg') }}" alt="WebUI Manager" class="nav-logo">
     </a>
     <nav class="flex flex-wrap items-center gap-1 sm:gap-2 text-sm">
-      <a class="px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-800 transition" href="{{ url_for('main.webui_list') }}">Dashboard</a>
-      <a class="px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-800 transition" href="{{ url_for('main.environments_page') }}">Environments</a>
-      <a class="px-2 sm:px-3 py-2 rounded-lg hover:bg-slate-800 transition" href="{{ url_for('main.settings_page') }}">Settings</a>
-      <button id="logout-btn" data-url="{{ url_for('auth.logout') }}" data-redirect="{{ url_for('auth.login') }}" class="px-2 sm:px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition">
+      <a class="px-2 sm:px-3 py-2.5 rounded-lg hover:bg-slate-800 transition" href="{{ url_for('main.webui_list') }}">Dashboard</a>
+      <a class="px-2 sm:px-3 py-2.5 rounded-lg hover:bg-slate-800 transition" href="{{ url_for('main.environments_page') }}">Environments</a>
+      <a class="px-2 sm:px-3 py-2.5 rounded-lg hover:bg-slate-800 transition" href="{{ url_for('main.settings_page') }}">Settings</a>
+      <button id="logout-btn" data-url="{{ url_for('auth.logout') }}" data-redirect="{{ url_for('auth.login') }}" class="px-2 sm:px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 transition">
         <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
       </button>
     </nav>
