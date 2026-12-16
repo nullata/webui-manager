@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Also callable as the publish gate by Release Docker Image, so the three
+  # suites live in exactly one place. (A duplicated copy of these jobs in
+  # the release workflow is how the 24.04 pin ended up half-applied once.)
+  workflow_call:
 
 jobs:
   test:
