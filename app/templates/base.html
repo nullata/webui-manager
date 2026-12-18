@@ -66,7 +66,7 @@
           <div class="toast pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-neon backdrop-blur {{ toast_cls }}">
             <i class="fa-solid {{ icon_cls }} shrink-0"></i>
             <span class="flex-1">{{ message }}</span>
-            <button class="toast-close shrink-0 opacity-50 hover:opacity-100 transition"><i class="fa-solid fa-xmark"></i></button>
+            <button class="toast-close shrink-0 opacity-50 hover:opacity-100 transition" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
           </div>
         {% endfor %}
       {% endwith %}
