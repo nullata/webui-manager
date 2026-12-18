@@ -16,6 +16,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from threading import Lock
+from urllib.parse import urlparse
 
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import generate_csrf
@@ -56,6 +57,23 @@ def _clear_failures(ip: str) -> None:
     with _attempts_lock:
         _failure_counts.pop(ip, None)
         _lockout_until.pop(ip, None)
+
+
+def _safe_next_url(candidate: str) -> str | None:
+    """Return the candidate if it is a same-site relative path, else None.
+
+    A bare ``startswith("/")`` check lets "//evil.com" and "/\\evil.com"
+    through: browsers read both as protocol-relative URLs, turning a valid
+    login into an open redirect. Requiring a single leading slash with no
+    scheme and no netloc (urlparse) keeps only paths this app itself
+    serves.
+    """
+    if not candidate.startswith("/") or candidate.startswith(("//", "/\\")):
+        return None
+    parsed = urlparse(candidate)
+    if parsed.scheme or parsed.netloc:
+        return None
+    return candidate
 
 
 auth_bp = Blueprint("auth", __name__)
@@ -133,10 +151,10 @@ def login():
             session.clear()
             session["user_id"] = user.id
 
-            # respect the ?next= param but only allow relative paths to prevent open redirect
-            next_url = request.args.get("next") or url_for("main.webui_list")
-            if not next_url.startswith("/"):
-                next_url = url_for("main.webui_list")
+            # respect the ?next= param but only allow same-site relative
+            # paths to prevent open redirect (see _safe_next_url)
+            next_url = _safe_next_url(request.args.get("next") or "") \
+                or url_for("main.webui_list")
             return redirect(next_url)
 
         _record_failure(ip)

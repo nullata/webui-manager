@@ -34,12 +34,12 @@
     </div>
 
     <div>
-      <label class="block text-sm mb-1">Check interval (minutes)</label>
-      <input type="number" min="1" max="1440" name="healthcheck_interval_minutes"
+      <label for="healthcheck_interval_minutes" class="block text-sm mb-1">Check interval (minutes)</label>
+      <input type="number" min="1" max="1440" name="healthcheck_interval_minutes" id="healthcheck_interval_minutes"
         value="{{ request.form.get('healthcheck_interval_minutes', settings.healthcheck_interval_minutes) }}"
         class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
       <p class="mt-2 text-xs text-slate-400">If a WebUI has a healthcheck endpoint configured, that endpoint is used. Otherwise the checker falls back to the main app URL.</p>
-      <p class="mt-1 text-xs text-slate-500">
+      <p class="mt-1 text-xs text-slate-400">
         Last ran:
         {% if last_run %}
           {{ last_run.strftime('%Y-%m-%d %H:%M') }} UTC
@@ -72,39 +72,39 @@
 
       <div class="grid sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm mb-1">SMTP Host</label>
-          <input name="smtp_host" value="{{ request.form.get('smtp_host', settings.smtp_host or '') }}"
+          <label for="smtp_host" class="block text-sm mb-1">SMTP Host</label>
+          <input name="smtp_host" id="smtp_host" value="{{ request.form.get('smtp_host', settings.smtp_host or '') }}"
             placeholder="smtp.example.com"
             class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
         </div>
         <div>
-          <label class="block text-sm mb-1">SMTP Port</label>
-          <input name="smtp_port" type="number" min="1" max="65535"
+          <label for="smtp_port" class="block text-sm mb-1">SMTP Port</label>
+          <input name="smtp_port" id="smtp_port" type="number" min="1" max="65535"
             value="{{ request.form.get('smtp_port', settings.smtp_port or 587) }}"
             class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
         </div>
         <div>
-          <label class="block text-sm mb-1">Username</label>
-          <input name="smtp_username" value="{{ request.form.get('smtp_username', settings.smtp_username or '') }}"
+          <label for="smtp_username" class="block text-sm mb-1">Username</label>
+          <input name="smtp_username" id="smtp_username" value="{{ request.form.get('smtp_username', settings.smtp_username or '') }}"
             class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
         </div>
         <div>
-          <label class="block text-sm mb-1">Password
+          <label for="smtp_password" class="block text-sm mb-1">Password
             {% if settings.smtp_password_encrypted %}<span class="text-xs text-slate-400">(leave blank to keep existing)</span>{% endif %}
           </label>
-          <input name="smtp_password" type="password"
+          <input name="smtp_password" id="smtp_password" type="password"
             class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
         </div>
         <div>
-          <label class="block text-sm mb-1">From Address</label>
-          <input name="smtp_from_address" type="email"
+          <label for="smtp_from_address" class="block text-sm mb-1">From Address</label>
+          <input name="smtp_from_address" id="smtp_from_address" type="email"
             value="{{ request.form.get('smtp_from_address', settings.smtp_from_address or '') }}"
             placeholder="alerts@example.com"
             class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
         </div>
         <div>
-          <label class="block text-sm mb-1">To Address(es)</label>
-          <input name="smtp_to_address" type="email" multiple
+          <label for="smtp_to_address" class="block text-sm mb-1">To Address(es)</label>
+          <input name="smtp_to_address" id="smtp_to_address" type="email" multiple
             value="{{ request.form.get('smtp_to_address', settings.smtp_to_address or '') }}"
             placeholder="you@example.com, ops@example.com"
             class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
@@ -146,16 +146,16 @@
         <div class="bg-preview mb-3">
           <img src="{{ background_image_url() }}" alt="Current background" />
         </div>
-        <label class="flex items-center gap-2 py-1 text-sm text-rose-200 mb-3">
-          <input type="checkbox" name="clear_background" value="1" class="h-5 w-5 shrink-0 rounded border-slate-600 bg-slate-800 text-rose-400" />
+        <label for="clear_background" class="flex items-center gap-2 py-1 text-sm text-rose-200 mb-3">
+          <input type="checkbox" name="clear_background" id="clear_background" value="1" class="h-5 w-5 shrink-0 rounded border-slate-600 bg-slate-800 text-rose-400" />
           Remove background image on save
         </label>
       {% else %}
         <p class="text-sm text-slate-400 mb-3">No custom background set - using the default gradient.</p>
       {% endif %}
       <div>
-        <label class="block text-sm mb-1">{{ 'Replace image' if settings.background_image_filename else 'Upload image' }}</label>
-        <input type="file" name="background_image" accept="image/*"
+        <label for="background_image" class="block text-sm mb-1">{{ 'Replace image' if settings.background_image_filename else 'Upload image' }}</label>
+        <input type="file" name="background_image" id="background_image" accept="image/*"
           class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 file:mr-3 file:rounded file:border-0 file:bg-slate-700 file:px-3 file:py-1 file:text-xs file:text-slate-200" />
         <p class="mt-1 text-xs text-slate-400">JPG, PNG, WebP, GIF, or AVIF. The image will be fixed to the viewport and page content scrolls over it.</p>
       </div>
@@ -233,8 +233,8 @@
 
     <form method="post" action="{{ url_for('main.export_services') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <label class="flex items-start gap-2 py-1 text-sm text-slate-300 mb-3">
-        <input type="checkbox" name="include_passwords" value="1"
+      <label for="include_passwords" class="flex items-start gap-2 py-1 text-sm text-slate-300 mb-3">
+        <input type="checkbox" name="include_passwords" id="include_passwords" value="1"
           class="mt-0 h-5 w-5 shrink-0 rounded border-slate-600 bg-slate-800 text-amber-400" />
         <span>Include stored passwords in <span class="text-amber-300">plain text</span>. Off by default — the
           encrypted form is tied to this install's key and can't be read anywhere else, so a password-free export
@@ -249,8 +249,8 @@
     <form method="post" action="{{ url_for('main.import_services') }}" enctype="multipart/form-data"
       class="border-t border-slate-800 pt-5">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-      <label class="block text-sm mb-1">Import from file</label>
-      <input type="file" name="import_file" accept="application/json,.json"
+      <label for="import_file" class="block text-sm mb-1">Import from file</label>
+      <input type="file" name="import_file" id="import_file" accept="application/json,.json"
         class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 file:mr-3 file:rounded file:border-0 file:bg-slate-700 file:px-3 file:py-1 file:text-xs file:text-slate-200" />
       <p class="mt-1 text-xs text-slate-400">Accepts an export file or a bare JSON list of services. Missing hosts and
         categories are created automatically; a service whose URL already exists is skipped, so re-importing the same
@@ -269,18 +269,18 @@
     <h2 class="font-display text-xl"><i class="fa-solid fa-key mr-2 text-white"></i>Change Admin Password</h2>
     <div class="grid sm:grid-cols-3 gap-4">
       <div>
-        <label class="block text-sm mb-1">Current Password</label>
-        <input type="password" name="current_password" autocomplete="current-password"
+        <label for="current_password" class="block text-sm mb-1">Current Password</label>
+        <input type="password" name="current_password" id="current_password" autocomplete="current-password"
           class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
       </div>
       <div>
-        <label class="block text-sm mb-1">New Password</label>
-        <input type="password" name="new_password" autocomplete="new-password"
+        <label for="new_password" class="block text-sm mb-1">New Password</label>
+        <input type="password" name="new_password" id="new_password" autocomplete="new-password"
           class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
       </div>
       <div>
-        <label class="block text-sm mb-1">Confirm New Password</label>
-        <input type="password" name="confirm_password" autocomplete="new-password"
+        <label for="confirm_password" class="block text-sm mb-1">Confirm New Password</label>
+        <input type="password" name="confirm_password" id="confirm_password" autocomplete="new-password"
           class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
       </div>
     </div>
