@@ -124,15 +124,17 @@
             {% endif %}
           </div>
         </div>
-        {# py-2 (was py-1): phone-friendly tap height; also gives the labels
-           breathing room on desktop. #}
+        {# py-2: phone-friendly tap height on the icon-only buttons. The old
+           "Edit"/"Delete" labels live on as title tooltips + aria-labels. #}
         <div class="service-card__actions flex items-center gap-2 shrink-0">
-          <a href="{{ url_for('main.edit_webui', webui_id=item.id) }}"
-            class="inline-flex items-center text-xs rounded-md px-3 py-2 border border-transparent bg-slate-800 hover:bg-slate-700">Edit</a>
-          <button
-            class="inline-flex items-center text-xs rounded-md px-3 py-2 bg-rose-900/40 border border-rose-800 hover:bg-rose-800/40 delete-btn"
+          <a href="{{ url_for('main.edit_webui', webui_id=item.id) }}" title="Edit"
+            aria-label="Edit {{ item.name }}"
+            class="inline-flex items-center justify-center text-xs rounded-md px-2.5 py-2 border border-transparent bg-slate-800 hover:bg-slate-700 transition"><i
+              class="fa-solid fa-pen-to-square"></i></a>
+          <button title="Delete" aria-label="Delete {{ item.name }}"
+            class="inline-flex items-center justify-center text-xs rounded-md px-2.5 py-2 bg-rose-900/40 border border-rose-800 hover:bg-rose-800/40 transition delete-btn"
             data-url="{{ url_for('main.delete_webui', webui_id=item.id) }}"
-            data-confirm="Delete this service?">Delete</button>
+            data-confirm="Delete this service?"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>
 
