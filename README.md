@@ -13,7 +13,7 @@
   <a href="https://github.com/nullata/webui-manager/releases"><img src="https://img.shields.io/github/v/release/nullata/webui-manager?style=flat-square&label=release" alt="Release"></a>
   <a href="https://github.com/nullata/webui-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nullata/webui-manager/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="https://hub.docker.com/r/nullata/webui-manager"><img src="https://img.shields.io/docker/pulls/nullata/webui-manager?style=flat-square&logo=docker&logoColor=white" alt="Docker pulls"></a>
-  <a href="https://github.com/nullata/webui-manager/pkgs/container/webui-manager"><img src="https://img.shields.io/badge/ghcr.io-nullata%2Fwebui-manager-informational?style=flat-square&logo=github" alt="GHCR"></a>
+  <a href="https://github.com/nullata/webui-manager/pkgs/container/webui-manager"><img src="https://img.shields.io/badge/ghcr.io-nullata%2Fwebui--manager-informational?style=flat-square&logo=github" alt="GHCR"></a>
   <img src="https://img.shields.io/badge/python-3.12%2B-blue?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-lightgrey?style=flat-square" alt="License"></a>
 </p>
@@ -57,6 +57,7 @@ Each entry has a service type that controls how the dashboard renders it:
 
 - Python 3.12+
 - **MySQL/MariaDB** (default), **PostgreSQL** — or use **SQLite** for self-contained deployments
+- A lot of web UI's to manage
 
 ## 🚀 Quick Start
 
