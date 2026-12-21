@@ -313,6 +313,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('error-modal-dismiss').addEventListener('click', () => hideModal('error-modal'));
 
+  // Release notes modal. It renders only when there are notes for the
+  // running version and someone is logged in (base.html). Auto-opens once
+  // per version: data-release-notes-unseen is set server-side until
+  // /release-notes/seen records the version, and we only report seen when
+  // this page load actually auto-opened it — closing the footer's
+  // "What's new" reopen must not re-mark anything.
+  const releaseNotesModal = document.getElementById('release-notes-modal');
+  if (releaseNotesModal) {
+    let autoShown = releaseNotesModal.dataset.releaseNotesUnseen === '1';
+
+    const closeReleaseNotes = () => {
+      hideModal('release-notes-modal');
+      if (autoShown) {
+        autoShown = false;
+        fetch(releaseNotesModal.dataset.seenUrl, { method: 'POST', headers: csrfHeaders() });
+      }
+    };
+
+    if (autoShown) showModal('release-notes-modal');
+
+    document.getElementById('release-notes-modal-close')
+      .addEventListener('click', closeReleaseNotes);
+    releaseNotesModal.addEventListener('click', e => {
+      if (e.target === releaseNotesModal) closeReleaseNotes();
+    });
+
+    const whatsNewBtn = document.getElementById('whats-new-btn');
+    if (whatsNewBtn) {
+      whatsNewBtn.addEventListener('click', () => showModal('release-notes-modal'));
+    }
+  }
+
   const scrollTopBtn = document.getElementById('scroll-top-btn');
   if (scrollTopBtn) {
     // 120px, not 300: pages like Environments barely scroll more than

@@ -101,6 +101,9 @@ class AppSetting(db.Model):
     live_search_enabled = db.Column(db.Boolean, default=False, nullable=False)
     # blur the uploaded background image, animating in on page load
     background_blur_enabled = db.Column(db.Boolean, default=False, nullable=False)
+    # the last release notes version the user dismissed; drives the
+    # "what's new" modal. Nullable: never shown until a version has notes.
+    release_notes_seen_version = db.Column(db.String(50), nullable=True)
 
 
 class WebUI(db.Model):

@@ -471,3 +471,43 @@ img {
 /* Test email feedback */
 .status-ok   { color: #34d399; }
 .status-fail { color: #f87171; }
+
+/* Release notes modal. The body is server-rendered from RELEASE-NOTES.md
+   (h4/ul/li/p/strong/code — see app/release_notes.py) and Tailwind's
+   preflight strips list styles and heading sizes, so this restores just
+   what the renderer emits, inside the modal only. */
+.release-notes-body h4 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: .95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 1.1rem 0 .4rem;
+}
+
+.release-notes-body h4:first-child { margin-top: 0; }
+
+.release-notes-body p { margin: .5rem 0; }
+
+.release-notes-body ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: .5rem 0;
+}
+
+.release-notes-body ul ul {
+  list-style: circle;
+  margin: .25rem 0;
+}
+
+.release-notes-body li { margin: .3rem 0; }
+
+.release-notes-body strong { color: #e2e8f0; font-weight: 600; }
+
+.release-notes-body code {
+  font-family: ui-monospace, monospace;
+  font-size: .8em;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 4px;
+  padding: .1em .35em;
+}

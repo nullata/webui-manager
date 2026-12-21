@@ -27,6 +27,8 @@ LICENSE
 !RELEASE-NOTES.md
 docker-image-build.sh
 build-tailwind.sh
+.claude/
+.codex
 tailwindcss-linux-x64
 .vscode/
 .vessel

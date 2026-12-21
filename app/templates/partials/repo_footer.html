@@ -1,7 +1,24 @@
 <footer class="mt-auto pt-8 mb-2 text-center">
-  <a href="https://github.com/nullata/webui-manager" target="_blank" rel="noopener noreferrer"
-     class="group inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/70 py-1.5 pl-3 pr-4 text-xs text-slate-400 shadow-neon hover:border-slate-500 hover:text-slate-200 transition">
-    <i class="fa-brands fa-github text-base text-slate-300 group-hover:text-white transition"></i>
-    <span class="font-display tracking-wide">nullata/WebUI Manager</span>
-  </a>
+  {# One pill, split into segments: the GitHub link, then (when
+     there are notes) "What's new". overflow-hidden clips each segment's
+     hover tint to the pill's rounded ends, so the GitHub segment is a
+     full pill on its own on logged-out pages, where the button is absent. #}
+  <div class="inline-flex max-w-full items-stretch overflow-hidden whitespace-nowrap rounded-full border border-slate-700 bg-slate-900/70 text-xs text-slate-400 shadow-neon hover:border-slate-500 transition">
+    <a href="https://github.com/nullata/webui-manager" target="_blank" rel="noopener noreferrer"
+       class="group inline-flex items-center gap-2 py-1.5 pl-3 pr-3 hover:bg-white/5 hover:text-slate-200 transition">
+      <i class="fa-brands fa-github text-base text-slate-300 group-hover:text-white transition"></i>
+      <span class="font-display tracking-wide">nullata/WebUI Manager</span>
+    </a>
+    {# Reopens the release notes modal rendered in base.html. Only shown
+       when that modal exists (logged in + notes for this version), and it
+       never posts /release-notes/seen, so browsing notes on demand does
+       not mark them seen. #}
+    {% if release_notes_html %}
+    <button id="whats-new-btn" type="button"
+            class="group inline-flex items-center gap-2 border-l border-slate-700 py-1.5 pl-3 pr-4 hover:bg-white/5 hover:text-slate-200 transition">
+      <i class="fa-solid fa-wand-magic-sparkles text-sm text-slate-300 group-hover:text-white transition"></i>
+      <span class="font-display tracking-wide">What's new</span>
+    </button>
+    {% endif %}
+  </div>
 </footer>

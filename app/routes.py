@@ -942,3 +942,16 @@ def edit_category(category_id: int):
     category = db.get_or_404(Category, category_id)
     _apply_named_record(category, "Category")
     return redirect(url_for("main.environments_page") + "#categories")
+
+
+@main_bp.route("/release-notes/seen", methods=["POST"])
+@login_required
+def release_notes_seen():
+    # Called by app.js when the auto-shown "what's new" modal is dismissed,
+    # so it only pops once per version. The footer's "What's new" link
+    # reopens the modal without posting this.
+    from .release_notes import APP_VERSION
+
+    g.app_settings.release_notes_seen_version = APP_VERSION
+    db.session.commit()
+    return jsonify({"ok": True})

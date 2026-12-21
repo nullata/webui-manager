@@ -371,6 +371,31 @@ def create_app() -> Flask:
 
         return {"background_image_url": background_image_url}
 
+    @app.context_processor
+    def inject_release_notes():
+        # The "what's new" modal: the running version's notes, plus whether
+        # they have been dismissed yet. "Seen" lives on the AppSetting
+        # singleton, so it is app-wide, not per user: the web UI only ever
+        # creates one account (extra ones need `flask create-admin`), and
+        # every other setting is shared the same way.
+        #
+        # Guarded on g.user so logged-out pages (login, first-run setup)
+        # never render the modal, never show it, and never leak the notes to
+        # anonymous visitors. No section for APP_VERSION (or no VERSION
+        # file) also keeps it fully inert.
+        if g.get("user") is None:
+            return {}
+        from .release_notes import APP_VERSION, section
+
+        html_body = section(APP_VERSION)
+        seen = getattr(g.get("app_settings"), "release_notes_seen_version", None)
+        return {
+            "release_notes_html": html_body,
+            "release_notes_unseen": bool(html_body) and seen != APP_VERSION,
+            "release_notes_version": APP_VERSION,
+            "release_notes_seen_url": url_for("main.release_notes_seen"),
+        }
+
     @app.cli.command("create-admin")
     def create_admin() -> None:
         # cli helper to create an admin user without going through the web ui

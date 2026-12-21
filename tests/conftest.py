@@ -190,6 +190,23 @@ def no_background_favicons(monkeypatch, request):
                         lambda *args, **kwargs: None)
 
 
+@pytest.fixture(autouse=True)
+def no_release_notes_modal(monkeypatch, request):
+    """Keep the "what's new" modal from auto-opening in the browser suite.
+
+    With a shipped RELEASE-NOTES.md covering VERSION, a logged-in dashboard
+    pops the modal on load - fine for users, fatal for browser tests that
+    click cards or measure sticky layout under a full-screen overlay. The
+    release notes feature has its own tests (test_release_notes.py); the
+    browser suite opts out by making the running version "" so no section
+    matches and the modal never renders. Same autouse-stub pattern as
+    no_background_favicons above.
+    """
+    if "browser" not in request.keywords:
+        return
+    monkeypatch.setattr("app.release_notes.APP_VERSION", "")
+
+
 @pytest.fixture
 def set_settings(app):
     """Flip AppSetting fields, e.g. set_settings(live_search_enabled=True)."""

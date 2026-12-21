@@ -53,6 +53,7 @@ def drop_column(path, table, column):
     ("app_setting", "live_search_enabled"),
     ("app_setting", "show_host_service_counts"),
     ("app_setting", "background_blur_enabled"),
+    ("app_setting", "release_notes_seen_version"),
     ("web_ui", "healthcheck_ignored"),
 ])
 def test_a_missing_column_is_added_on_startup(app, sqlite_path, table, column):
