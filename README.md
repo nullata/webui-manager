@@ -1,10 +1,43 @@
-![webuimanager-logo](docs/webuimanager-logo.png)
+<p align="center">
+  <img src="docs/webuimanager-logo.png" alt="WebUI Manager" width="720">
+</p>
 
-# <img src="app/static/images/logo.svg" alt="logo" width="24"> WebUI Manager
+<h3 align="center">Every internal service, one dashboard.</h3>
 
-A self-hosted Flask app for organizing and launching your internal web services. Stores service URLs grouped by host with optional credentials, category tags, and auto-discovered favicons.
+<p align="center">
+  A self-hosted Flask app for organizing and launching your internal web services,<br>
+  grouped by host with category tags, optional encrypted credentials, auto-discovered favicons, and background health checks.
+</p>
 
-## Features
+<p align="center">
+  <a href="https://github.com/nullata/webui-manager/releases"><img src="https://img.shields.io/github/v/release/nullata/webui-manager?style=flat-square&label=release" alt="Release"></a>
+  <a href="https://github.com/nullata/webui-manager/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nullata/webui-manager/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+  <a href="https://hub.docker.com/r/nullata/webui-manager"><img src="https://img.shields.io/docker/pulls/nullata/webui-manager?style=flat-square&logo=docker&logoColor=white" alt="Docker pulls"></a>
+  <a href="https://github.com/nullata/webui-manager/pkgs/container/webui-manager"><img src="https://img.shields.io/badge/ghcr.io-nullata%2Fwebui-manager-informational?style=flat-square&logo=github" alt="GHCR"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-blue?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-lightgrey?style=flat-square" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="#-quick-start"><b>Quick start</b></a> ·
+  <a href="#-setup"><b>Setup</b></a> ·
+  <a href="#-docker"><b>Docker</b></a> ·
+  <a href="https://hub.docker.com/r/nullata/webui-manager"><b>Docker Hub</b></a> ·
+  <a href="https://github.com/nullata/webui-manager/releases"><b>Releases</b></a>
+</p>
+
+## 🗂️ What it is
+
+WebUI Manager is a self-hosted dashboard that catalogs your internal web services — Grafana, Portainer, Jellyfin, internal APIs — and launches them from one place. Services are grouped by host, tagged with categories, and optionally store credentials encrypted at rest. Favicons are auto-discovered and stored in the database, so the browser never connects to the services themselves.
+
+Each entry has a service type that controls how the dashboard renders it:
+
+| Type | URL required | Description |
+|---|---|---|
+| **Web UI** | Yes | A browser-accessible interface for your services |
+| **API** | Yes | An HTTP API or backend service - REST APIs, internal endpoints, etc. |
+
+## ✨ Features
 
 - Session-based login with first-run admin bootstrap
 - Admin password change from the Settings page
@@ -20,21 +53,48 @@ A self-hosted Flask app for organizing and launching your internal web services.
 - Background image upload with MIME type validation and 10 MB size limit
 - MySQL/MariaDB, PostgreSQL, or self-contained SQLite backend, with automatic schema creation and migration on startup
 
-## Service Types
-
-Each entry has a service type that controls how the dashboard renders it.
-
-| Type | URL required | Favicon | Description |
-|---|---|---|---|
-| **Web UI** | Yes | Auto-discovered | A browser-accessible interface - Grafana, Portainer, Jellyfin, etc. |
-| **API** | Yes | None | An HTTP API or backend service - REST APIs, internal endpoints, etc. |
-
-## Requirements
+## 📋 Requirements
 
 - Python 3.12+
 - **MySQL/MariaDB** (default), **PostgreSQL** — or use **SQLite** for self-contained deployments
 
-## Setup
+## 🚀 Quick Start
+
+The fastest path is SQLite — no external database:
+
+```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Configure environment
+cp .env.example .env
+# Edit .env — set SECRET_KEY and ensure DB_TYPE=sqlite
+
+# 4. Run (database file created automatically)
+flask --app run.py run
+```
+
+The SQLite file is created automatically under `data/webui_manager.sqlite` on startup. Tables and schema are managed the same way as MySQL — auto-created and auto-migrated. Navigate to <http://localhost:5000> and follow the admin setup prompt.
+
+Prefer containers? Pull the image straight from Docker Hub:
+
+```bash
+docker run -d \
+  --name webui-manager \
+  --restart unless-stopped \
+  -p 5000:5000 \
+  -e SECRET_KEY=change-this-secret \
+  -e DB_TYPE=sqlite \
+  -e DB_PATH=/data/webui_manager.sqlite \
+  -v webui-data:/data \
+  nullata/webui-manager:latest
+```
+
+## 🧩 Setup
 
 ### MySQL / MariaDB (default)
 
@@ -105,27 +165,9 @@ admin setup prompt.
 
 ### SQLite (self-contained, no external database)
 
-For single-user or simple deployments, set `DB_TYPE=sqlite` in your `.env` (or as an environment variable). The database file is stored at `DB_PATH` (default: `data/webui_manager.sqlite`).
+For single-user or simple deployments, set `DB_TYPE=sqlite` in your `.env` (or as an environment variable). The database file is stored at `DB_PATH` (default: `data/webui_manager.sqlite`). See [Quick Start](#-quick-start) for the run commands.
 
-```bash
-# 1. Create and activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Configure environment
-cp .env.example .env
-# Edit .env — set SECRET_KEY and ensure DB_TYPE=sqlite
-
-# 4. Run (database file created automatically)
-flask --app run.py run
-```
-
-The SQLite file is created automatically under `data/webui_manager.sqlite` on startup. Tables and schema are managed the same way as MySQL — auto-created and auto-migrated.
-
-## Environment Variables
+## ⚙️ Environment Variables
 
 | Variable | Required | Description |
 |---|---|---|
@@ -142,9 +184,9 @@ The SQLite file is created automatically under `data/webui_manager.sqlite` on st
 | `APP_CREDENTIALS_KEY` | No | Separate key for credential encryption (falls back to `SECRET_KEY`) |
 | `AUTO_MIGRATE` | No | Sync existing tables to the current schema on startup (default: `true`). Missing tables are always created regardless |
 
-## Docker Hub
+## 🐳 Docker
 
-The image is published at [nullata/webui-manager](https://hub.docker.com/r/nullata/webui-manager).
+The image is published at [nullata/webui-manager](https://hub.docker.com/r/nullata/webui-manager) (also on [ghcr.io/nullata/webui-manager](https://github.com/nullata/webui-manager/pkgs/container/webui-manager)).
 
 ```bash
 docker pull nullata/webui-manager
@@ -155,8 +197,6 @@ Or use it directly in your `docker-compose.yml`:
 ```yaml
 image: nullata/webui-manager
 ```
-
-## Docker Deployment
 
 ### 1. Configure environment
 
@@ -319,13 +359,13 @@ defaults; `DB_HOST` and `DB_TYPE` are set by the override file.
 
 Once the container is running, navigate to `http://localhost:5000` (or your configured port). Tables are created automatically on startup - follow the on-screen admin setup prompt.
 
-## Upgrading
+## ⬆️ Upgrading
 
 Schema migrations run automatically on startup (`AUTO_MIGRATE`, on by default): missing tables and columns are created, nullable and column-type changes are applied, and missing indexes, unique constraints, and MyISAM→InnoDB conversions are handled. Upgrading from any earlier version - including pre-service-type deployments - is just a matter of deploying the new version and restarting. Backing up your database before upgrading is still recommended.
 
 The plain SQL scripts in the `migrations/` directory are redundant with auto-migration and kept for reference; they are only needed if you run with `AUTO_MIGRATE=false` and want to apply schema changes by hand.
 
-## Migrating to PostgreSQL
+## 🔀 Migrating to PostgreSQL
 
 WebUI Manager can run on MySQL, PostgreSQL or SQLite — moving between any two
 of them is a data export/import, not a schema migration. The JSON export in
@@ -366,7 +406,7 @@ is rebuilt from the models and the catalog flows through JSON.
 > homelab scale, but if an install ever grows past a handful of users, add a
 > functional index: `CREATE INDEX ON "user" (lower(username));`
 
-## Development
+## 🛠️ Development
 
 ```bash
 # Test suite (pytest + Playwright) - see tests/README.md
@@ -384,18 +424,17 @@ Tests run against a temporary SQLite database and never touch your `.env` or
 real database. There is no JavaScript build step - `app/static/js/app.js` is
 plain vanilla JS loaded directly.
 
-## Third-Party Licenses
+## 📄 License
 
-[Font Awesome Free](https://fontawesome.com) 7.1.0 is bundled under CC BY 4.0 (icons), SIL OFL 1.1 (fonts), and MIT (code). See `app/static/fontawesome-free-7.1.0-web/LICENSE.txt`.
+WebUI Manager is licensed under the [Apache License 2.0](LICENSE).
 
-[IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) and [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) are bundled under the SIL Open Font License 1.1. See `app/static/fonts/IBM_Plex_Sans/OFL.txt` and `app/static/fonts/Space_Grotesk/OFL.txt`.
+Copyright 2026 nullata
 
-## Credits
+### Third-party licenses
 
-The UI was generated with Gemini 2.5 and refined with many manual and agentic adjustments.
+- **[Font Awesome Free 7.1.0](https://fontawesome.com/)** by Fonticons, Inc. - icons (CC BY 4.0), fonts (SIL OFL 1.1), and code (MIT). Full license text ships in [`app/static/fontawesome-free-7.1.0-web/LICENSE.txt`](app/static/fontawesome-free-7.1.0-web/LICENSE.txt).
+- **[IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans)** and **[Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk)** - both SIL Open Font License 1.1. See [`app/static/fonts/IBM_Plex_Sans/OFL.txt`](app/static/fonts/IBM_Plex_Sans/OFL.txt) and [`app/static/fonts/Space_Grotesk/OFL.txt`](app/static/fonts/Space_Grotesk/OFL.txt).
 
-## License
-
-Licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-![webuiception](app/static/images/dank.jpg "webuiception")
+<p align="center">
+  <img src="app/static/images/dank.jpg" alt="webuiception" width="480">
+</p>
