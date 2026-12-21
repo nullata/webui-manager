@@ -1,3 +1,37 @@
+## [1.3.3] - 2026-12-21
+
+### Added
+- **"Show labels on card buttons" setting.** Settings → Dashboard. Puts
+  "Edit" / "Delete" text next to the icons on each service card's action
+  buttons (icon-only since 1.3.1) and drops the hover tooltips that would
+  only repeat it. Off by default. Backed by a new
+  `app_setting.show_card_button_labels` column, added by the existing
+  startup auto-migration.
+
+### Changed
+- **Dependabot** now opens weekly PRs for the Python packages, the GitHub
+  Actions and the Docker base image (`.github/dependabot.yml`), each gated
+  by CI. Dependabot security alerts and security-fix PRs are enabled for
+  the repository.
+
+### Fixed
+- **Login no longer redirects off-site through a crafted `?next=` link.**
+  The old check only required a leading `/`, so `//evil.com` and
+  `/\evil.com` (which browsers read as other sites) got through. Only
+  same-site paths are honoured now; anything else goes to the dashboard.
+  (PR #4 by josmerod)
+- **The health check history popup shows stored error text as plain
+  text** instead of inserting it as HTML. (PR #4)
+- **Accessibility:** form labels are now tied to their fields on the login,
+  setup, service, settings and environments pages, so clicking a label
+  focuses its field and screen readers announce it; icon-only buttons and
+  the search boxes have accessible names; and the "Last ran" line on
+  Settings has readable contrast. (PR #4)
+- **Dashboard cards no longer cut the service name and URL short while
+  their Edit/Delete buttons are hidden.** The hidden buttons kept their
+  width, which the new labelled buttons made obvious; they now take no
+  space until they appear.
+
 ## [1.3.2] - 2026-12-21
 
 ### Added

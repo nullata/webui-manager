@@ -124,17 +124,22 @@
             {% endif %}
           </div>
         </div>
-        {# py-2: phone-friendly tap height on the icon-only buttons. The old
-           "Edit"/"Delete" labels live on as title tooltips + aria-labels. #}
+        {# py-2: phone-friendly tap height. Icon-only by default, with the
+           "Edit"/"Delete" labels as title tooltips; the "Show labels on card
+           buttons" setting puts the text next to the icon instead (and drops
+           the then-redundant tooltip). aria-label names the service either
+           way, and contains the visible text. #}
+        {% set card_labels = g.app_settings.show_card_button_labels %}
+        {% set card_btn_pad = 'gap-1.5 px-3' if card_labels else 'px-2.5' %}
         <div class="service-card__actions flex items-center gap-2 shrink-0">
-          <a href="{{ url_for('main.edit_webui', webui_id=item.id) }}" title="Edit"
+          <a href="{{ url_for('main.edit_webui', webui_id=item.id) }}" {% if not card_labels %}title="Edit" {% endif %}
             aria-label="Edit {{ item.name }}"
-            class="inline-flex items-center justify-center text-xs rounded-md px-2.5 py-2 border border-transparent bg-slate-800 hover:bg-slate-700 transition"><i
-              class="fa-solid fa-pen-to-square"></i></a>
-          <button title="Delete" aria-label="Delete {{ item.name }}"
-            class="inline-flex items-center justify-center text-xs rounded-md px-2.5 py-2 bg-rose-900/40 border border-rose-800 hover:bg-rose-800/40 transition delete-btn"
+            class="inline-flex items-center justify-center text-xs rounded-md {{ card_btn_pad }} py-2 border border-transparent bg-slate-800 hover:bg-slate-700 transition"><i
+              class="fa-solid fa-pen-to-square"></i>{% if card_labels %}<span>Edit</span>{% endif %}</a>
+          <button {% if not card_labels %}title="Delete" {% endif %}aria-label="Delete {{ item.name }}"
+            class="inline-flex items-center justify-center text-xs rounded-md {{ card_btn_pad }} py-2 bg-rose-900/40 border border-rose-800 hover:bg-rose-800/40 transition delete-btn"
             data-url="{{ url_for('main.delete_webui', webui_id=item.id) }}"
-            data-confirm="Delete this service?"><i class="fa-solid fa-trash"></i></button>
+            data-confirm="Delete this service?"><i class="fa-solid fa-trash"></i>{% if card_labels %}<span>Delete</span>{% endif %}</button>
         </div>
       </div>
 

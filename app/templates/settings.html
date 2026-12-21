@@ -7,6 +7,7 @@
   {% set starttls_checked = request.form.get('smtp_use_starttls') if request.method == 'POST' else ('1' if settings.smtp_use_starttls else '') %}
   {% set show_counts_checked = request.form.get('show_host_service_counts') if request.method == 'POST' else ('1' if settings.show_host_service_counts else '') %}
   {% set live_search_checked = request.form.get('live_search_enabled') if request.method == 'POST' else ('1' if settings.live_search_enabled else '') %}
+  {% set card_labels_checked = request.form.get('show_card_button_labels') if request.method == 'POST' else ('1' if settings.show_card_button_labels else '') %}
   {% set bg_blur_checked = request.form.get('background_blur_enabled') if request.method == 'POST' else ('1' if settings.background_blur_enabled else '') %}
 
   <h1 class="font-display text-3xl text-white mb-2">Settings</h1>
@@ -194,6 +195,23 @@
           <label for="show_host_service_counts" class="block cursor-pointer">
             <span class="block font-display text-lg text-slate-100">Show service counts per host</span>
             <span class="block mt-1 text-sm text-slate-400">Display the number of services next to each host heading on the dashboard.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-950/40 p-4 mt-4">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 pt-1">
+            <input id="show_card_button_labels" type="checkbox" name="show_card_button_labels" value="1"
+              {% if card_labels_checked %}checked{% endif %} class="sr-only" />
+            <button type="button" class="settings-toggle" data-toggle-control data-toggle-input="show_card_button_labels"
+              aria-controls="show_card_button_labels" aria-label="Toggle labels on card buttons">
+              <span class="settings-toggle-track"><span class="settings-toggle-thumb"></span></span>
+            </button>
+          </div>
+          <label for="show_card_button_labels" class="block cursor-pointer">
+            <span class="block font-display text-lg text-slate-100">Show labels on card buttons</span>
+            <span class="block mt-1 text-sm text-slate-400">Show "Edit" and "Delete" text next to the icons on each service card. When off, the buttons are icon-only and the label appears as a tooltip on hover.</span>
           </label>
         </div>
       </div>

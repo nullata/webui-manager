@@ -416,6 +416,7 @@ def settings_page():
         # dashboard display preferences
         settings.show_host_service_counts = bool(request.form.get("show_host_service_counts"))
         settings.live_search_enabled = bool(request.form.get("live_search_enabled"))
+        settings.show_card_button_labels = bool(request.form.get("show_card_button_labels"))
         settings.background_blur_enabled = bool(request.form.get("background_blur_enabled"))
 
         # SMTP / email settings

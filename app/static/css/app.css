@@ -258,14 +258,30 @@ img {
      it flips to hidden the instant the card collapses, so the buttons are never
      clickable once invisible. It's only delayed on the way in (see :hover). */
   visibility: hidden;
+  /* Hidden buttons take no width, so the name/URL beside them only truncate
+     while the buttons are actually showing (it matters most with "Show labels
+     on card buttons", where they're far wider). It opens in step with
+     visibility, and needs a length, not `none`: `none` can't be transitioned,
+     so it would ignore the delay and squeeze the text the instant hover
+     starts. 20rem comfortably fits both labelled buttons. */
+  max-width: 0;
+  /* Clipped, or the collapsed buttons still spill past the card's edge as
+     invisible scrollable overflow (a sideways scroll on phones). The padding
+     keeps the buttons' focus rings inside the clip; the matching negative
+     margin cancels it, so the collapsed box still adds no width. */
+  overflow: hidden;
+  padding: 4px;
+  margin: -4px;
   transition: opacity 0.2s ease;
 }
 
 .service-card:hover .service-card__actions {
   opacity: 1;
   visibility: visible;
+  max-width: 20rem;
   transition: opacity 0.2s ease var(--card-expand-delay),
-    visibility 0s linear var(--card-expand-delay);
+    visibility 0s linear var(--card-expand-delay),
+    max-width 0s linear var(--card-expand-delay);
 }
 
 /* Keyboard focus is deliberate, so reveal immediately with no expand delay so
@@ -273,6 +289,7 @@ img {
 .service-card:has(:focus-visible) .service-card__actions {
   opacity: 1;
   visibility: visible;
+  max-width: 20rem;
   transition: opacity 0.2s ease;
 }
 

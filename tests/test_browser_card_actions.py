@@ -74,3 +74,36 @@ def test_icons_are_actually_rendered_by_font_awesome(dashboard, catalog):
     for icon in service.locator(".service-card__actions i").all():
         family = icon.evaluate("el => getComputedStyle(el).fontFamily")
         assert "Font Awesome" in family, f"icon not rendered by FA: {family!r}"
+
+
+URL_IS_TRUNCATED = "el => el.scrollWidth > el.clientWidth"
+PAGE_SCROLLS_SIDEWAYS = (
+    "() => document.documentElement.scrollWidth > document.documentElement.clientWidth")
+
+
+@pytest.mark.parametrize("labels", [False, True])
+@pytest.mark.parametrize("width", [1280, 390])
+def test_hidden_actions_take_no_room(dashboard, seed, set_settings, labels, width):
+    """Collapsed, the actions must not squeeze the name/URL beside them.
+
+    visibility:hidden alone keeps their box, which with "Show labels on card
+    buttons" (much wider buttons) truncated the URL on every resting card.
+    Collapsing them must not leave them spilling past the card either: that
+    made phones scroll sideways. The URL fits a resting card at both widths
+    but not beside the revealed buttons.
+    """
+    seed("NSAdmin", "http://nullsca:5000/a/fairly/long/path", host="nas")
+    set_settings(show_card_button_labels=labels)
+    page = dashboard()
+    page.set_viewport_size({"width": width, "height": 844})
+    service = card(page, "NSAdmin")
+    url = service.locator("a span.truncate")
+
+    page.mouse.move(0, 0)  # nothing hovered
+    assert url.evaluate(URL_IS_TRUNCATED) is False
+    assert page.evaluate(PAGE_SCROLLS_SIDEWAYS) is False
+
+    service.hover()
+    expect(service.locator(".service-card__actions a")).to_be_visible()  # waits out the reveal delay
+    assert url.evaluate(URL_IS_TRUNCATED) is True
+    assert page.evaluate(PAGE_SCROLLS_SIDEWAYS) is False

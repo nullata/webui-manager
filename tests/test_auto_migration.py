@@ -53,6 +53,7 @@ def drop_column(path, table, column):
     ("app_setting", "live_search_enabled"),
     ("app_setting", "show_host_service_counts"),
     ("app_setting", "background_blur_enabled"),
+    ("app_setting", "show_card_button_labels"),
     ("app_setting", "release_notes_seen_version"),
     ("web_ui", "healthcheck_ignored"),
 ])
