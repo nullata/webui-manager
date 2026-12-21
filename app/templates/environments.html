@@ -16,7 +16,7 @@
   <div class="relative flex-1 min-w-[14rem]">
     {# name="q" so the shared Ctrl+K helper (which looks for that name) works #}
     <input type="search" id="env-search" name="q" placeholder="Filter hosts and categories..."
-           autocomplete="off"
+           aria-label="Filter hosts and categories" autocomplete="off"
            class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 pr-16 outline-none focus:ring-2 focus:ring-white/25" />
     <kbd id="search-hotkey-hint"
       class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-body text-[0.65rem] text-slate-400 sm:block">Ctrl
@@ -98,12 +98,14 @@
             <form method="post" action="{{ url_for(edit_endpoint, **{id_kwarg: record.id}) }}" class="hidden edit-form space-y-3 mt-2">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div>
-                <label class="block text-sm mb-1">Name</label>
-                <input name="name" value="{{ record.name }}" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
+                {# ids are prefixed with kind + record id so the host and
+                   category rows (same macro) never collide on one page. #}
+                <label for="{{ kind }}-{{ record.id }}-name" class="block text-sm mb-1">Name</label>
+                <input name="name" id="{{ kind }}-{{ record.id }}-name" value="{{ record.name }}" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25" />
               </div>
               <div>
-                <label class="block text-sm mb-1">Description</label>
-                <textarea name="description" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">{{ record.description or '' }}</textarea>
+                <label for="{{ kind }}-{{ record.id }}-description" class="block text-sm mb-1">Description</label>
+                <textarea name="description" id="{{ kind }}-{{ record.id }}-description" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:ring-2 focus:ring-white/25">{{ record.description or '' }}</textarea>
               </div>
               <div class="flex gap-2">
                 <button type="submit" class="rounded-lg bg-white px-4 py-2 text-slate-900 font-semibold text-sm hover:bg-slate-100 transition"><i class="fa-solid fa-floppy-disk mr-1"></i>Save</button>

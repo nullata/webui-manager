@@ -53,19 +53,34 @@ function loadHistory(url) {
         return;
       }
 
+      // status_text is stored data (it is built from str(exc)[:255], so it
+      // can contain markup - e.g. a healthcheck URL echoed back in an
+      // exception message). Build the row with createElement/textContent so
+      // it is always rendered as text, never parsed as HTML.
       [...logs].reverse().forEach((log, i) => {
         const ts = new Date(log.checked_at).toISOString().replace('T', ' ').slice(0, 19);
         const isOk = log.is_ok;
         const tr = document.createElement('tr');
         tr.className = i % 2 === 0 ? '' : 'history-row-alt';
-        tr.innerHTML = `
-          <td class="px-3 py-2 font-mono text-xs text-slate-300">${ts}</td>
-          <td class="px-3 py-2">
-            <span class="history-status">
-              <span class="history-dot ${isOk ? 'history-dot-ok' : 'history-dot-fail'}"></span>
-              <span class="${isOk ? 'history-text-ok' : 'history-text-fail'}">${isOk ? 'Online' : 'Offline'} - ${log.status_text}</span>
-            </span>
-          </td>`;
+
+        const tsCell = document.createElement('td');
+        tsCell.className = 'px-3 py-2 font-mono text-xs text-slate-300';
+        tsCell.textContent = ts;
+        tr.appendChild(tsCell);
+
+        const statusCell = document.createElement('td');
+        statusCell.className = 'px-3 py-2';
+        const status = document.createElement('span');
+        status.className = 'history-status';
+        const dot = document.createElement('span');
+        dot.className = 'history-dot ' + (isOk ? 'history-dot-ok' : 'history-dot-fail');
+        const text = document.createElement('span');
+        text.className = isOk ? 'history-text-ok' : 'history-text-fail';
+        text.textContent = (isOk ? 'Online' : 'Offline') + ' - ' + log.status_text;
+        status.append(dot, text);
+        statusCell.appendChild(status);
+        tr.appendChild(statusCell);
+
         tbody.appendChild(tr);
       });
     });

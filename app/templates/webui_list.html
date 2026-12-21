@@ -24,7 +24,7 @@
      onto their own row; the buttons size to their content. #}
   <div class="relative">
     <input name="q" value="{{ q }}" placeholder="Search name, url, description, host, category..."
-      autocomplete="off"
+      aria-label="Search name, url, description, host, category" autocomplete="off"
       class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 pr-16 outline-none focus:ring-2 focus:ring-white/25" />
     {# hotkey hint - without it nobody discovers the shortcut. hidden on small screens, which have no keyboard #}
     <kbd id="search-hotkey-hint"
@@ -216,7 +216,7 @@
   <div class="rounded-xl border border-slate-700 bg-slate-900 p-6 max-w-2xl w-full mx-4 shadow-neon">
     <div class="flex justify-between items-center mb-4">
       <p id="history-modal-title" class="font-display text-lg text-ink"></p>
-      <button id="history-modal-close" class="text-slate-400 hover:text-slate-200 transition"><i
+      <button id="history-modal-close" aria-label="Close" class="text-slate-400 hover:text-slate-200 transition"><i
           class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <p class="text-xs text-slate-400 mb-3">Last 24 hours, most recent first</p>
