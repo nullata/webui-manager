@@ -19,7 +19,12 @@ __pycache__/
 app/static/uploads/
 docker-compose.yml
 LICENSE
-VERSION
+# VERSION and RELEASE-NOTES.md must ship in the image: app/release_notes.py
+# reads both at startup to show the running version's notes in-app. VERSION
+# used to be excluded here — keep it unlisted. The *.md rule at the top
+# would exclude the notes file, so re-include it (later rules win in
+# .dockerignore).
+!RELEASE-NOTES.md
 docker-image-build.sh
 build-tailwind.sh
 tailwindcss-linux-x64
