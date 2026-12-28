@@ -3,4 +3,4 @@
 #   playwright install chromium      # one-off, for the browser tests
 -r requirements.txt
 pytest==9.2.0
-playwright==1.66.0
+playwright==1.66.1
